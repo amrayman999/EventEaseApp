@@ -1,0 +1,48 @@
+@page "/events/{Id:int}"
+@using EventEaseApp.Models
+@inject EventEaseApp.Services.EventService EventService
+@inject EventEaseApp.Services.AttendanceService Attendance
+@inject NavigationManager Nav
+@implements IDisposable
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private EventModel? Ev;
+
+    protected override void OnInitialized()
+    {
+        Ev = EventService.GetById(Id);
+        if (Ev == null) Nav.NavigateTo("/");
+        Attendance.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Attendance.OnChange -= StateHasChanged;
+    }
+
+    void OnRegister()
+    {
+        if (Ev != null)
+        {
+            Nav.NavigateTo($"/register/{Ev.Id}");
+        }
+    }
+}
+
+@if (Ev != null)
+{
+    <h2>@Ev.Name</h2>
+    <div>@Ev.Date.ToString("MMMM d, yyyy") — @Ev.Location</div>
+    <p>@Ev.Description</p>
+    <div>
+        <strong>Attendees (@Attendance.GetCount(Ev.Id))</strong>
+        <ul>
+            @foreach (var a in Attendance.GetAttendees(Ev.Id))
+            {
+                <li>@a.Name (@a.Email)</li>
+            }
+        </ul>
+    </div>
+    <button @onclick="OnRegister">Register</button>
+}

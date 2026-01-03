@@ -1,0 +1,25 @@
+@inject EventEaseApp.Services.SessionService Session
+
+<div style="margin-bottom:1rem">
+    @if (Session.CurrentUser is null)
+    {
+        <input @bind="name" placeholder="Your name" />
+        <button @onclick="SignIn">Sign in</button>
+    }
+    else
+    {
+        <span>Signed in as <strong>@Session.CurrentUser</strong></span>
+        <button @onclick="SignOut">Sign out</button>
+    }
+</div>
+
+@code {
+    private string name = string.Empty;
+
+    void SignIn()
+    {
+        if (!string.IsNullOrWhiteSpace(name)) Session.SignIn(name);
+    }
+
+    void SignOut() => Session.SignOut();
+}

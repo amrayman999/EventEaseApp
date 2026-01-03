@@ -1,0 +1,31 @@
+@using EventEaseApp.Models
+@inject NavigationManager Navigation
+@inject EventEaseApp.Services.AttendanceService Attendance
+@implements IDisposable
+
+<div class="event-card">
+  <div class="event-info">
+    <h3>@Event.Name</h3>
+    <div>@Event.Date.ToString("MMMM d, yyyy") — @Event.Location</div>
+  </div>
+  <div class="event-actions">
+    <div>@Attendance.GetCount(Event.Id) attendees</div>
+    <button @onclick="ShowDetails">Details</button>
+  </div>
+</div>
+
+@code {
+  [Parameter] public EventModel Event { get; set; } = default!;
+
+  protected override void OnInitialized()
+  {
+      Attendance.OnChange += StateHasChanged;
+  }
+
+  public void Dispose()
+  {
+      Attendance.OnChange -= StateHasChanged;
+  }
+
+  void ShowDetails() => Navigation.NavigateTo($"/events/{Event.Id}");
+}

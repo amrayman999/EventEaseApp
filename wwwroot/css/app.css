@@ -1,0 +1,7 @@
+body { font-family: Segoe UI, Roboto, Arial, sans-serif; margin: 0; padding: 1rem; background: #f7f7f7; }
+.nav { background: #2c3e50; color: white; padding: 1rem; }
+.container { max-width: 900px; margin: 1rem auto; }
+.event-card { background: white; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; }
+.event-info { flex: 1; }
+.event-actions { margin-left: 1rem; }
+a { color: #3498db; text-decoration: none; }

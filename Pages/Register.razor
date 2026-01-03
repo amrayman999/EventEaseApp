@@ -1,0 +1,78 @@
+@page "/register/{EventId:int?}"
+@using EventEaseApp.Models
+@inject EventEaseApp.Services.EventService EventService
+@inject EventEaseApp.Services.AttendanceService Attendance
+@inject EventEaseApp.Services.SessionService Session
+@inject NavigationManager Nav
+
+@code {
+    [Parameter] public int? EventId { get; set; }
+
+    private RegistrationModel model = new RegistrationModel();
+    private bool submitted;
+
+    protected override void OnInitialized()
+    {
+        // Redirect to event list if no event id provided
+        if (EventId is null)
+        {
+            Nav.NavigateTo("/");
+            return;
+        }
+
+        model.EventId = EventId;
+    }
+
+    void HandleValidSubmit()
+    {
+        // If user signed in, set name from session
+        if (!string.IsNullOrEmpty(Session.CurrentUser)) model.Name = Session.CurrentUser!;
+
+        var reg = new RegistrationModel { Name = model.Name, Email = model.Email, EventId = EventId ?? model.EventId };
+        Attendance.AddAttendance(reg);
+        submitted = true;
+
+        // Reset form for potential additional registrations but keep event association
+        model = new RegistrationModel { EventId = EventId };
+        StateHasChanged();
+    }
+}
+
+<h2>Register</h2>
+
+<SessionTracker />
+
+@if (EventId is not null)
+{
+    var ev = EventService.GetById(EventId.Value);
+    if (ev != null)
+    {
+        <div>Registering for: <strong>@ev.Name</strong></div>
+
+        <EditForm Model="model" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div>
+                <label>Name</label>
+                <InputText @bind-Value="model.Name" />
+                <ValidationMessage For="() => model.Name" />
+            </div>
+
+            <div>
+                <label>Email</label>
+                <InputText @bind-Value="model.Email" />
+                <ValidationMessage For="() => model.Email" />
+            </div>
+
+            <button type="submit">Submit</button>
+        </EditForm>
+
+        @if (submitted)
+        {
+            <p>Thank you for registering!</p>
+        }
+    }
+}
+
+<p>This is a mock registration page.</p>

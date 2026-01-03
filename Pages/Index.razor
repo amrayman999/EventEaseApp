@@ -1,0 +1,10 @@
+@page "/"
+@using EventEaseApp.Models
+@inject EventEaseApp.Services.EventService EventService
+
+<h2>Upcoming Events</h2>
+
+@foreach (var ev in EventService.GetAll())
+{
+    <EventCard Event="ev" />
+}
